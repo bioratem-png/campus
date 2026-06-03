@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Campus Database Dashboard</title>
+    <style>
+        /* Compact layout sizing and dark theme */
+        body {
+            background-color: #121824;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            margin: 15px auto; /* Centered layout */
+            max-width: 800px;  /* Limits the table width from stretching too big */
+            font-size: 13px;   /* Smaller default text size */
+        }
+
+        /* Compact title header */
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #2a354d;
+            padding-bottom: 10px;
+        }
+        .dashboard-header h1 {
+            margin: 0;
+            font-size: 22px;  /* Smaller title */
+            color: #10b981; 
+        }
+        .dashboard-header p {
+            margin: 3px 0 0 0;
+            color: #9ca3af;
+            font-size: 11px;  /* Smaller subtitle */
+        }
+
+        /* Small, low-profile toggle buttons */
+        .toggle-btn {
+            padding: 6px 12px; /* Smaller button padding */
+            font-size: 12px;   /* Smaller button text */
+            margin-right: 6px;
+            cursor: pointer;
+            background-color: #1f293d;
+            color: #ffffff;
+            border: 1px solid #374151;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+        .toggle-btn:hover {
+            background-color: #10b981; 
+            border-color: #059669;
+            color: #121824; 
+        }
+
+        /* Thinner, slim table wrapper containers */
+        .table-container {
+            background-color: #1f293d;
+            padding: 15px;    /* Shrunk inner padding */
+            border-radius: 6px;
+            border: 1px solid #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .table-container h2 {
+            margin-top: 0;
+            font-size: 16px;  /* Smaller table section headings */
+            color: #f3f4f6;
+            border-bottom: 1px solid #10b981; 
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+        }
+
+        /* Clean, tight table cells */
+        table {
+            border-collapse: collapse;
+            color: #e5e7eb;
+            font-size: 13px; /* Keeps text compact inside cells */
+        }
+        th {
+            background-color: #111827;
+            color: #10b981; 
+            padding: 8px;    /* Tighter padding */
+            font-size: 12px;
+        }
+        td {
+            padding: 8px;    /* Tighter padding */
+        }
+        
+        .id-highlight {
+            color: #34d399; 
+        }
+    </style>
+</head>
+<body>
+
+<!-- DASHBOARD TITLE HEADER -->
+<div class="dashboard-header">
+    <h1>🏫 Campus Database</h1>
+    <p>Administrator View</p>
+</div>
+
+<!-- BUTTONS TO SHOW AND HIDE TABLES -->
+<div style="margin-bottom: 20px; text-align: center;">
+    <button class="toggle-btn" onclick="toggleSection('lecturerSection')">Show / Hide Lecturers</button>
+    <button class="toggle-btn" onclick="toggleSection('studentSection')">Show / Hide Students</button>
+</div>
+
+<!-- LECTURER SECTION -->
+<div id="lecturerSection" class="table-container" style="display: block;">
+    <h2>Lecturer Data</h2>
+    <table border="1" bordercolor="#374151" width="100%">
+        <thead>
+            <tr>
+                <th width="12%">ID</th>
+                <th width="53%">Lecturer Name</th>
+                <th width="35%">Major</th>
+            </tr>
+        </thead>
+        <tbody id="result"></tbody>
+    </table>
+</div>
+
+<!-- STUDENT SECTION -->
+<div id="studentSection" class="table-container" style="display: block;">
+    <h2>Student Data</h2>
+    <table border="1" bordercolor="#374151" width="100%">
+        <thead>
+            <tr>
+                <th width="12%">ID</th>
+                <th width="53%">Student Name</th>
+                <th width="35%">Major</th>
+            </tr>
+        </thead>
+        <tbody id="studentResult"></tbody>
+    </table>
+</div>
+
+<!-- JAVASCRIPT FOR TOGGLING AND FETCHING -->
+<script>
+function toggleSection(sectionId) {
+    const section = document.getElementById(sectionId);
+    if (section.style.display === "none") {
+        section.style.display = "block";
+    } else {
+        section.style.display = "none";
+    }
+}
+
+// Fetch Lecturer Data
+fetch('data.php')
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            document.getElementById('result').innerHTML = '<tr><td colspan="3" style="color: #ef4444;">Error: ' + data.error + '</td></tr>';
+            return;
+        }
+        let output = '';
+        data.forEach(lecturer => {
+            output += `
+                <tr>
+                    <td class="id-highlight"><b>#${lecturer.id}</b></td>
+                    <td>${lecturer.name_lecturer}</td>
+                    <td>${lecturer.major}</td>
+                </tr>
+            `;
+        });
+        document.getElementById('result').innerHTML = output;
+    });
+
+// Fetch Student Data
+fetch('students.php')
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            document.getElementById('studentResult').innerHTML = '<tr><td colspan="3" style="color: #ef4444;">Error: ' + data.error + '</td></tr>';
+            return;
+        }
+        let output = '';
+        data.forEach(student => {
+            output += `
+                <tr>
+                    <td class="id-highlight"><b>#${student.id}</b></td>
+                    <td>${student.name}</td>
+                    <td>${student.major}</td>
+                </tr>
+            `;
+        });
+        document.getElementById('studentResult').innerHTML = output;
+    });
+</script>
+
+</body>
+</html>
